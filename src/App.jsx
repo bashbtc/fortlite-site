@@ -19,7 +19,6 @@ const dealControls=[
  ['Документы','Состав под задачу','Комплект определяется видом клиента, способом расчёта и условиями конкретной операции.'],
  ['Сопровождение','Один менеджер','Менеджер ведёт коммуникацию от первичного запроса до согласования итоговых подтверждений.'],
 ];
-const documentPack=['Договор или документ-основание','Заявка или спецификация','Документ по расчётам','Акт или подтверждение передачи','Согласованные сеть и адрес','TxID блокчейн-транзакции'];
 const clientScenarios=[
  ['Частный клиент','Покупка или продажа цифрового актива за рубли с предварительным согласованием полной стоимости.'],
  ['Владелец портфеля','Обмен одного цифрового актива на другой с проверкой сети и реквизитов получения.'],
@@ -51,12 +50,6 @@ const cashlessBenefits=[
  ['Сверка реквизитов','До перечисления стороны повторно проверяют получателя, банковские реквизиты, сумму и основание платежа.'],
  ['Документы для учёта','Платёжное поручение и согласованный комплект документов формируют проверяемую основу для бухгалтерского и налогового учёта.'],
  ['Контроль суммы и срока','Точная сумма, срок действия условий и последовательность исполнения согласуются до отправки средств.'],
-];
-const trustReasons=[
- ['Условия до начала','Актив, сумма, стоимость, способ расчёта и последовательность действий согласуются заранее.'],
- ['Личный контакт','На первом этапе работа строится вокруг встречи в офисе FortLite Capital в Уфе.'],
- ['Проверка реквизитов','Перед переводом повторно сверяются сеть, адрес кошелька и параметры операции.'],
- ['Подтверждения по сделке','Состав документов и итоговых подтверждений определяется до начала операции.'],
 ];
 const faq=[
  ['Можно ли провести сделку сейчас?','Нет. До включения FortLite Capital в реестр организаций, осуществляющих обмен цифровых валют, операции обмена не проводятся, а денежные средства и цифровые валюты не принимаются. Оставьте контакт — мы сообщим о запуске.'],
@@ -152,13 +145,11 @@ function ServiceSite(){
  <div className="band band-light band-first">
  <section className="bridge-audiences" id="audiences" aria-labelledby="audience-title"><h2 id="audience-title">От вашей задачи — к индивидуальному предложению.</h2><div className="audience-rule"/><div className="bridge-audience-grid">{[[Buildings,'business','Для бизнеса · ООО и ИП','После допуска — покупка цифровой валюты с расчётного счёта по договору, с комплектом документов.'],[User,'personal','Для частных клиентов','После допуска — покупка и продажа цифровой валюты по индивидуальному обращению.']].map(([Icon,key,title,description])=><a key={key} href={telegramUrl} target="_blank" rel="noopener noreferrer"><Icon size={45} weight="thin"/><div><h3>{title}</h3><p>{description}</p><span className="audience-link">Узнать о запуске<ArrowRight size={16}/></span></div></a>)}</div></section>
  <section className="business-deal section-pad" id="process" aria-labelledby="business-deal-title"><div className="business-deal-heading"><div><p className="eyebrow">Будущий порядок сделки</p><h2 id="business-deal-title">Четыре шага<br/>от заявки до TxID.</h2></div><div><p>Так будет устроена работа после включения в реестр: от заявки и проверки до перевода цифрового актива и итоговых подтверждений. Каждый шаг заканчивается понятным результатом.</p><p className="business-deal-caveat">Последовательность применяется после подтверждения правовой возможности операции и необходимого статуса компании.</p></div></div><div className="business-deal-steps" ref={stepsRef} style={{'--progress':stepProgress}}><span className="steps-track" aria-hidden="true"><span/></span>{businessDealSteps.map(([title,text,result],i)=><TipCard key={title} align={i>=2?'right':'left'} className={stepProgress>=(i+0.35)/businessDealSteps.length?'is-lit':''} head={<><span className="business-step-number">0{i+1}</span><h3>{title}</h3></>} tip={<p>{text}</p>} after={<div className="business-step-result"><span>Результат</span><strong>{result}</strong></div>}/>)}</div></section>
- <section className="document-flow section-pad" id="documents" aria-labelledby="documents-title"><div className="document-flow-copy"><p className="eyebrow">Документы по сделке</p><h2 id="documents-title">Что вы будете<br/>получать на руки.</h2><p>Каждая операция будет оформляться документами, которые подтверждают условия, расчёт и передачу актива.</p><p className="document-caveat">Окончательный состав комплекта зависит от вида клиента, способа расчёта и условий конкретной операции.</p></div><div className="document-pack">{documentPack.map((item,i)=><div key={item}><span>{String(i+1).padStart(2,'0')}</span><strong>{item}</strong></div>)}</div></section>
  <section id="useful-for" className="useful-for section-pad" aria-labelledby="useful-for-title"><div className="useful-for-heading"><div><p className="eyebrow">Кому подходят услуги</p><h2 id="useful-for-title">Кому мы можем<br/>быть полезны.</h2></div><p>Готовим сервис для компаний из разных отраслей и для частных клиентов. Возможность и формат работы будут определяться после проверки клиента и задачи.</p></div><div id="useful-for-cards" className="useful-for-grid">{usefulFor.map((title,i)=><article className={`useful-card useful-card-${i}`} key={title}><span className="useful-card-art" aria-hidden="true"><img src="/assets/industry-atlas-light.webp" alt="" loading="lazy"/></span><div className="useful-card-label"><span className="useful-card-number">{String(i+1).padStart(2,'0')}</span><h3>{title}</h3></div></article>)}</div></section>
  </div>
 
  <div className="band band-dark">
  <section id="cashless-benefits" className="cashless-benefits section-pad" aria-labelledby="cashless-title"><div className="cashless-heading"><div><p className="eyebrow">Безналичный расчёт</p><h2 id="cashless-title">Почему безналичный<br/>расчёт надёжнее.</h2></div><div><p>Расчёт через банковский счёт оставляет документальный след и заранее связывает платёж с договором, плательщиком и конкретной операцией.</p><p className="cashless-caveat">Безналичный формат снижает отдельные операционные риски, но не заменяет проверку клиента, правового основания, реквизитов и условий сделки.</p></div></div><div className="cashless-grid">{cashlessBenefits.map(([title,text],i)=><TipCard key={title} align={i%4===3?'right':'left'} head={<><span>{String(i+1).padStart(2,'0')}</span><h3>{title}</h3></>} tip={<p>{text}</p>}/>)}</div></section>
- <section className="trust-section section-pad" id="trust" aria-labelledby="trust-title"><div className="trust-intro"><p className="eyebrow">Принципы работы</p><h2 id="trust-title">На чём строится<br/>доверие.</h2><p>Всё, что влияет на результат сделки, обсуждается и фиксируется до оплаты — а не после неё.</p></div><div className="trust-grid">{trustReasons.map(([title,text],i)=><TipCard key={title} align={i%2===1?'right':'left'} head={<><span>{String(i+1).padStart(2,'0')}</span><h3>{title}</h3></>} tip={<p>{text}</p>}/>)}</div></section>
  </div>
 
  <div className="band band-light">
