@@ -412,3 +412,19 @@
   .verify-list li, .verify-list li + li { padding: 20px 0 6px; border-left: 0; }
   .verify-list li + li { border-top: 1px solid #d3cbbd; }
 }
+
+/* Команда — раздел заполняется */
+.team-section .team-status {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin: 36px 0 0;
+  padding-top: 24px;
+  border-top: 2px solid #0a1928;
+  color: #3b4a58;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.team-section .team-status .registry-stamp { position: static; }
