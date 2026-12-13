@@ -16,3 +16,5 @@ export const mapUrl = `https://yandex.ru/maps/?text=${encodeURIComponent(site.ad
 export const telegramDraftUrl = text => `${telegramUrl}?text=${encodeURIComponent(text)}`;
 
 export const cbrAdmissionUrl = "https://www.cbr.ru/admissionfinmarket/navigator/ooocv/";
+export const cbrRegistryUrl = "https://www.cbr.ru/vfs/finmarkets/files/supervision/list_ooocv.xlsx";
+export const cbrReceptionUrl = "https://www.cbr.ru/reception/";
