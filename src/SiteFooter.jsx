@@ -4,6 +4,7 @@ import { site } from './site.mjs';
 const footerLinks = [
   ['/documents/sitemap', 'Карта сайта'],
   ['/documents/company', 'Сведения о компании'],
+  ['/documents/disclosure', 'Раскрытие информации'],
   ['/documents/aml', 'Проверка клиента и ПОД/ФТ'],
   ['/documents/privacy', `Оператор ПД № ${entity.rknRegistryNumber}`],
   ['/documents/privacy', 'Политика обработки персональных данных'],

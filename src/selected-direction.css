@@ -371,3 +371,44 @@
   }
   .useful-card h3 { padding-left: 0; font-size: 19px; }
 }
+
+/* Как проверить нас до перевода денег */
+.bridge-theme .verify-section {
+  margin: 0 36px;
+  padding: 58px 58px 52px;
+  color: #0a1928;
+  background: #f4f0e7;
+  border: 1px solid #c4b9a6;
+  border-top: 0;
+}
+.verify-heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 58px; align-items: end; }
+.verify-heading .eyebrow { grid-column: 1 / -1; }
+.verify-heading h2 { font-size: clamp(38px, 3.6vw, 54px); line-height: .98; }
+.verify-heading p:not(.eyebrow) { max-width: 520px; color: #52606d; font-size: 15px; line-height: 1.72; }
+.verify-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid #0a1928;
+}
+.verify-list li { padding: 24px 24px 8px 0; }
+.verify-list li + li { padding-left: 24px; border-left: 1px solid #d3cbbd; }
+.verify-number { display: block; color: #96671f; font-size: 12px; font-weight: 600; letter-spacing: .15em; }
+.verify-list h3 { margin: 12px 0 10px; font-family: Cormorant, Georgia, serif; font-size: 25px; font-weight: 600; line-height: 1.1; }
+.verify-list p { margin: 0; color: #3b4a58; font-size: 14px; line-height: 1.65; }
+.verify-actions { display: flex; flex-wrap: wrap; gap: 8px 34px; margin-top: 30px; }
+@media (max-width: 1100px) {
+  .bridge-theme .verify-section { margin: 0 28px; padding: 46px 40px 42px; }
+  .verify-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .verify-list li:nth-child(3) { padding-left: 0; border-left: 0; }
+  .verify-list li:nth-child(n+3) { border-top: 1px solid #d3cbbd; margin-top: 8px; }
+}
+@media (max-width: 720px) {
+  .bridge-theme .verify-section { margin: 0; padding: 40px 22px 36px; border-left: 0; border-right: 0; }
+  .verify-heading { grid-template-columns: 1fr; }
+  .verify-list { grid-template-columns: 1fr; }
+  .verify-list li, .verify-list li + li { padding: 20px 0 6px; border-left: 0; }
+  .verify-list li + li { border-top: 1px solid #d3cbbd; }
+}
