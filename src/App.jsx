@@ -8,6 +8,9 @@ import { site, phoneUrl, telegramUrl, mapUrl, cbrRegistryUrl } from './site.mjs'
 import { DealResult, VisitContent } from './RequestDialogs.jsx';
 import { SiteFooter } from './SiteFooter.jsx';
 import { SiteHeader } from './SiteHeader.jsx';
+import { RequestForm } from './RequestForm.jsx';
+import { TaxesPage } from './TaxesPage.jsx';
+import { InvestorPage } from './InvestorPage.jsx';
 import { TipCard } from './TipCard.jsx';
 import { ArrowUpRight, ArrowRight, MapPin, User, List, X, Plus, CalendarBlank, Phone, TelegramLogo, Buildings, CaretDown, EnvelopeSimple } from '@phosphor-icons/react';
 const services={personal:[['Покупка и продажа','Обсудим покупку или продажу криптовалюты за рубли. Менеджер уточнит актив, сумму, способ расчёта и адрес кошелька.'],['Обмен криптовалют','Согласуем направление обмена, сеть перевода, адрес получения и порядок подтверждения операции.'],['Крупные сделки','Персонально обсудим объём, подготовку, проверку реквизитов и последовательность расчётов.']],business:[['Покупка с расчётного счёта','Разберём задачу ООО или ИП, предполагаемый объём, основание операции и комплект документов.'],['Расчёты для бизнеса','Предварительно оценим задачу, контрагента и допустимость планируемого расчёта. Конкретный формат определяется после проверки.'],['Персональное сопровождение','Один менеджер координирует условия, документы, встречу и вопросы по проведению операции.']]};
@@ -152,6 +155,7 @@ function ServiceSite(){
  <div className="band band-light band-first">
  <section className="bridge-audiences" id="audiences" aria-labelledby="audience-title"><h2 id="audience-title">От вашей задачи — к индивидуальному предложению.</h2><div className="audience-rule"/><div className="bridge-audience-grid">{[[Buildings,'business','Для бизнеса · ООО и ИП','После допуска — покупка цифровой валюты с расчётного счёта по договору, с комплектом документов.'],[User,'personal','Для частных клиентов','После допуска — покупка и продажа цифровой валюты по индивидуальному обращению.']].map(([Icon,key,title,description])=><a key={key} href={telegramUrl} target="_blank" rel="noopener noreferrer"><Icon size={45} weight="thin"/><div><h3>{title}</h3><p>{description}</p><span className="audience-link">Узнать о запуске<ArrowRight size={16}/></span></div></a>)}</div></section>
  <section className="business-deal section-pad" id="process" aria-labelledby="business-deal-title"><div className="business-deal-heading"><div><p className="eyebrow">Будущий порядок сделки</p><h2 id="business-deal-title">Четыре шага<br/>от заявки до TxID.</h2></div><div><p>Так будет устроена работа после включения в реестр: от заявки и проверки до перевода цифрового актива и итоговых подтверждений. Каждый шаг заканчивается понятным результатом.</p><p className="business-deal-caveat">Последовательность применяется после подтверждения правовой возможности операции и необходимого статуса компании.</p></div></div><div className="business-deal-steps" ref={stepsRef} style={{'--progress':stepProgress}}><span className="steps-track" aria-hidden="true"><span/></span>{businessDealSteps.map(([title,text,result],i)=><TipCard key={title} align={i>=2?'right':'left'} className={stepProgress>=(i+0.35)/businessDealSteps.length?'is-lit':''} head={<><span className="business-step-number">0{i+1}</span><h3>{title}</h3></>} tip={<p>{text}</p>} after={<div className="business-step-result"><span>Результат</span><strong>{result}</strong></div>}/>)}</div></section>
+ <section id="request" className="request-section section-pad" aria-labelledby="request-title"><div className="verify-heading"><p className="eyebrow">Заявка</p><h2 id="request-title">Оставить заявку<br/>на сделку.</h2><p>Три шага: тип клиента, параметры сделки и список документов. Менеджер свяжется с вами и расскажет о порядке работы после допуска Банка России.</p></div><RequestForm/></section>
  <section id="useful-for" className="useful-for section-pad" aria-labelledby="useful-for-title"><div className="useful-for-heading"><div><p className="eyebrow">Кому подходят услуги</p><h2 id="useful-for-title">Кому мы можем<br/>быть полезны.</h2></div><p>Готовим сервис для компаний из разных отраслей и для частных клиентов. Возможность и формат работы будут определяться после проверки клиента и задачи.</p></div><div id="useful-for-cards" className="useful-for-grid">{usefulFor.map((title,i)=><article className={`useful-card useful-card-${i}`} key={title}><span className="useful-card-art" aria-hidden="true"><img src="/assets/industry-atlas-light.webp" alt="" loading="lazy"/></span><div className="useful-card-label"><span className="useful-card-number">{String(i+1).padStart(2,'0')}</span><h3>{title}</h3></div></article>)}</div></section>
  </div>
 
@@ -183,6 +187,8 @@ export function App(){
  const path=window.location.pathname.replace(/\/+$/,'')||'/';
  const doc=path.match(/\/documents\/([a-z-]+)$/);
  if(doc)return <DocumentPage type={doc[1]}/>;
+ if(path==='/taxes')return <TaxesPage/>;
+ if(path==='/investor')return <InvestorPage/>;
  // Previews (artifact link, single-file HTML) live under arbitrary paths: always show the home page there.
  if(path==='/'||/\.html?$/.test(path)||import.meta.env.VITE_PREVIEW==='1')return <ServiceSite/>;
  return <NotFoundPage/>;

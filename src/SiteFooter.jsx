@@ -3,6 +3,8 @@ import { site } from './site.mjs';
 
 const footerLinks = [
   ['/documents/sitemap', 'Карта сайта'],
+  ['/taxes', 'Налоги на цифровую валюту'],
+  ['/investor', 'Тест инвестора'],
   ['/documents/company', 'Сведения о компании'],
   ['/documents/disclosure', 'Раскрытие информации'],
   ['/documents/aml', 'Проверка клиента и ПОД/ФТ'],
