@@ -136,10 +136,46 @@
   .rq-toggle label { padding: 11px 14px; font-size: 14px; }
 }
 
-/* Шапка на ноутбуках 1201–1449 px: меню с отступом 142 px не помещалось и давало горизонтальную прокрутку */
-@media (min-width: 1201px) and (max-width: 1449px) {
-  .bridge-theme > .header .navigation { padding-left: 24px; gap: 36px; }
+/* Шапка: шесть пунктов меню. Полное меню — от 1241 px, ниже — бургер */
+.bridge-theme > .header .navigation a { white-space: nowrap; }
+@media (min-width: 1241px) {
+  .bridge-theme > .header .navigation { padding-left: 0; gap: clamp(18px, 1.9vw, 34px); font-size: 15px; justify-content: center; }
 }
-@media (min-width: 1201px) and (max-width: 1320px) {
-  .bridge-theme > .header .navigation { padding-left: 0; gap: 24px; font-size: 15px; }
+@media (min-width: 1241px) and (max-width: 1599px) {
+  .bridge-theme > .header .header-cta { display: none; }
+}
+@media (min-width: 1241px) and (max-width: 1360px) {
+  .bridge-theme > .header .navigation { font-size: 14px; }
+}
+@media (max-width: 1240px) {
+  .bridge-theme > .header .menu-toggle { display: flex; margin-left: 4px; }
+  .bridge-theme > .header .navigation {
+    display: none; position: absolute; top: calc(100% - 6px); left: 24px; right: 24px; z-index: 6;
+    padding: 25px; background: #0b1a2a; border: 1px solid #736044; color: var(--ivory);
+    box-shadow: 0 18px 30px rgba(0,0,0,.25);
+  }
+  .bridge-theme > .header .navigation.is-open { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; font-size: 16px; }
+  .bridge-theme > .header .mobile-visit { display: block; }
+  .bridge-theme > .header .header-cta { margin-left: auto; }
+}
+
+/* Страницы «Как нас проверить», «Документы» */
+.info-list { margin: 26px 0 0; padding: 0; list-style: none; border-top: 1px solid #d3cbbd; }
+.info-list li { display: grid; grid-template-columns: 54px 1fr; gap: 12px; padding: 24px 0; border-bottom: 1px solid #d3cbbd; }
+.info-number { color: #96671f; font-size: 12px; font-weight: 600; letter-spacing: .15em; padding-top: 8px; }
+.doc-body .info-list h2 { margin: 0 0 8px; font-size: 28px; }
+.doc-body .info-list p { margin: 0; }
+.info-actions { display: flex; flex-wrap: wrap; gap: 10px 34px; margin-top: 30px; }
+.info-actions .text-button { display: inline-flex; gap: 8px; align-items: center; }
+.info-docs { display: grid; margin-top: 18px; border-top: 1px solid #d3cbbd; }
+.info-docs > a { display: grid; grid-template-columns: 54px 1fr 24px; gap: 12px; align-items: start; padding: 22px 0; border-bottom: 1px solid #d3cbbd; color: inherit; text-decoration: none; transition: background .2s; }
+.info-docs > a:hover { background: rgba(215,164,73,.07); }
+.info-docs > a > span:nth-child(2) { display: grid; gap: 5px; }
+.info-docs small { color: #96671f; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.info-docs strong { color: #0a1928; font-family: Cormorant, Georgia, serif; font-size: 26px; font-weight: 600; line-height: 1.1; }
+.info-docs > a > span:nth-child(2) > span { color: #52606d; font-size: 14px; line-height: 1.6; }
+.info-docs svg { margin-top: 6px; color: #96671f; }
+@media (max-width: 760px) {
+  .info-list li, .info-docs > a { grid-template-columns: 36px 1fr; }
+  .info-docs svg { display: none; }
 }

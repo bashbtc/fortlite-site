@@ -4,13 +4,14 @@ import { GoldDust } from './GoldDust.jsx';
 import { entity } from './entity.mjs';
 import { DocumentPage, NotFoundPage } from './DocumentPage.jsx';
 import { formatAmount, validateInquiry } from './inquiry.mjs';
-import { site, phoneUrl, telegramUrl, mapUrl, cbrRegistryUrl } from './site.mjs';
+import { site, phoneUrl, telegramUrl, mapUrl } from './site.mjs';
 import { DealResult, VisitContent } from './RequestDialogs.jsx';
 import { SiteFooter } from './SiteFooter.jsx';
 import { SiteHeader } from './SiteHeader.jsx';
 import { RequestForm } from './RequestForm.jsx';
 import { TaxesPage } from './TaxesPage.jsx';
 import { InvestorPage } from './InvestorPage.jsx';
+import { VerifyPage, TeamPage, DocumentsIndexPage } from './InfoPages.jsx';
 import { TipCard } from './TipCard.jsx';
 import { ArrowUpRight, ArrowRight, MapPin, User, List, X, Plus, CalendarBlank, Phone, TelegramLogo, Buildings, CaretDown, EnvelopeSimple } from '@phosphor-icons/react';
 const services={personal:[['Покупка и продажа','Обсудим покупку или продажу криптовалюты за рубли. Менеджер уточнит актив, сумму, способ расчёта и адрес кошелька.'],['Обмен криптовалют','Согласуем направление обмена, сеть перевода, адрес получения и порядок подтверждения операции.'],['Крупные сделки','Персонально обсудим объём, подготовку, проверку реквизитов и последовательность расчётов.']],business:[['Покупка с расчётного счёта','Разберём задачу ООО или ИП, предполагаемый объём, основание операции и комплект документов.'],['Расчёты для бизнеса','Предварительно оценим задачу, контрагента и допустимость планируемого расчёта. Конкретный формат определяется после проверки.'],['Персональное сопровождение','Один менеджер координирует условия, документы, встречу и вопросы по проведению операции.']]};
@@ -83,21 +84,6 @@ const faqGroups=[
  ['Передача и документы',faq.slice(11,17)],
  ['Учёт и компания',faq.slice(17)],
 ];
-const legalDocuments=[
- ['disclosure','Раскрытие информации','Реквизиты, уведомления с датами, порядок обращений и жалоб, контакты Банка России.','Открытая информация'],
- ['status','Статус подготовки','Этап допуска, границы текущей деятельности и ссылка на порядок Банка России.','Открытая информация'],
- ['privacy','Персональные данные','Какие данные используются в обращениях, где они находятся и как реализуются права субъекта.','Проект к запуску'],
- ['risks','Сообщение о рисках','Рыночные, технологические, правовые и операционные риски цифровых валют.','Открытая информация'],
- ['aml','Проверка клиента и ПОД/ФТ','Сведения о клиенте, деловой цели, источнике средств и основаниях для приостановки проверки.','Проект процедуры'],
- ['terms','Правила использования сайта','Назначение материалов, границы консультации и порядок подготовки обращения.','Действует для сайта'],
- ['company','Реквизиты компании','Наименование, ИНН, ОГРН, юридический адрес, офис и официальный домен.','По карточке компании'],
-];
-const verifyChecks=[
- ['Статус в реестре','Пока FortLite Capital нет в реестре Банка России, мы не принимаем деньги и цифровую валюту. Предложение провести сделку от нашего имени сейчас — повод остановиться и позвонить нам.'],
- ['Реквизиты стороны договора',`В договоре, счёте и на сайте должна быть одна организация: ${entity.shortName}, ИНН ${entity.inn}, ОГРН ${entity.ogrn}. После внесения в реестр сверьте их с карточкой Банка России.`],
- ['Куда идёт платёж',`Оплата — только безналично, с расчётного счёта вашей компании или ИП на расчётный счёт ${entity.shortName}. Не переводите деньги на карты физических лиц и счета третьих лиц.`],
- ['Официальные каналы',`Наш домен — ${site.domain}, почта — ${site.email}, телефон — ${site.phoneDisplay}, Telegram — @${site.telegram}. Проект договора запросите до оплаты и сверьте сумму и реквизиты с заявкой.`],
-];
 const businessDealSteps=[
  ['Заявка и проверка компании','ООО или ИП сообщает предполагаемую сумму, цифровой актив, сеть, адрес кошелька и деловую цель. Уточняем сведения о компании, полномочиях, источнике средств и допустимости задачи.','Предварительное решение и перечень сведений'],
  ['Условия, договор и счёт','После положительной проверки согласуем актив, итоговую стоимость, объём, сеть, адрес кошелька, порядок расчёта и передачи. Параметры фиксируются в документах.','Согласованный комплект и счёт на оплату'],
@@ -114,7 +100,7 @@ const heroRoute=[
 function ServiceSite(){
  const pageRef=useRef(null);
  useRevealMotion(pageRef);
- const [menu,setMenu]=useState(false),[audience,setAudience]=useState('personal'),[kind,setKind]=useState('Покупка криптовалюты'),[amount,setAmount]=useState(''),[contact,setContact]=useState(''),[consent,setConsent]=useState(false),[error,setError]=useState(''),[errorField,setErrorField]=useState(''),[modal,setModal]=useState(null),[appointmentDone,setAppointmentDone]=useState(false),[visit,setVisit]=useState({name:'',contact:'',time:'По договорённости'}),[documentsOpen,setDocumentsOpen]=useState(false),[faqTab,setFaqTab]=useState(0),[stepProgress,setStepProgress]=useState(0);
+ const [menu,setMenu]=useState(false),[audience,setAudience]=useState('personal'),[kind,setKind]=useState('Покупка криптовалюты'),[amount,setAmount]=useState(''),[contact,setContact]=useState(''),[consent,setConsent]=useState(false),[error,setError]=useState(''),[errorField,setErrorField]=useState(''),[modal,setModal]=useState(null),[appointmentDone,setAppointmentDone]=useState(false),[visit,setVisit]=useState({name:'',contact:'',time:'По договорённости'}),[faqTab,setFaqTab]=useState(0),[stepProgress,setStepProgress]=useState(0);
  const stepsRef=useRef(null);
  useEffect(()=>{
    const el=stepsRef.current;if(!el)return;
@@ -165,9 +151,6 @@ function ServiceSite(){
 
  <div className="band band-light">
  <section id="status" className="capital-register section-pad" aria-labelledby="regulatory-title"><div className="capital-register-copy"><p className="eyebrow">Правовой статус</p><h2 id="regulatory-title">Подготовка<br/>к допуску Банка России.</h2><p className="regulatory-lead">Компания готовит документы для включения в реестр организаций, осуществляющих обмен цифровых валют.</p><p>Текущий этап — сбор и подготовка документов. Сведения о направлении заявления, решении Банка России и записи в реестре будут опубликованы после документального подтверждения.</p><a className="text-button" href="/documents/status">Подробнее о подготовке<ArrowUpRight size={18}/></a></div><div className="registry-docket" aria-label="Карточка правового статуса"><span className="registry-stamp">Подготовка</span><p className="registry-kicker">Карточка раскрытия</p><h3>Статус компании</h3><dl><div><dt>Организация</dt><dd>{entity.shortName}</dd></div><div><dt>Текущий этап</dt><dd>Подготовка документов</dd></div><div><dt>Реестр Банка России</dt><dd>Запись не опубликована</dd></div><div><dt>Оператор персональных данных</dt><dd>№ {entity.rknRegistryNumber}</dd></div><div><dt>Официальный домен</dt><dd>{site.domain}</dd></div></dl><p className="registry-note">Подготовка документов сама по себе не предоставляет право на осуществление регулируемой деятельности.</p></div></section>
- <section id="verify" className="verify-section section-pad" aria-labelledby="verify-title"><div className="verify-heading"><p className="eyebrow">Безопасность сделки</p><h2 id="verify-title">Как проверить нас<br/>до перевода денег.</h2><p>Четыре проверки, которые стоит сделать перед любой сделкой с цифровой валютой — с нами или с другой организацией.</p></div><ol className="verify-list">{verifyChecks.map(([title,text],index)=><li key={title}><span className="verify-number">{String(index+1).padStart(2,'0')}</span><h3>{title}</h3><p>{text}</p></li>)}</ol><div className="verify-actions"><a className="text-button" href={cbrRegistryUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Реестр Банка России (Excel)<ArrowUpRight size={18}/></a><a className="text-button" href="/documents/disclosure">Раскрытие информации<ArrowUpRight size={18}/></a></div></section>
- <section id="team" className="verify-section team-section section-pad" aria-labelledby="team-title"><div className="verify-heading"><p className="eyebrow">Команда</p><h2 id="team-title">Люди, которые<br/>отвечают за сделку.</h2><p>Раздел заполняется. Здесь появятся руководитель компании, ответственный за проверку клиентов и ПОД/ФТ и менеджер по работе с корпоративными клиентами — с именами и зоной ответственности.</p></div><p className="team-status"><span className="registry-stamp">Заполняется</span>Пока вопросы о будущей работе можно обсудить по телефону {site.phoneDisplay} или на встрече в офисе в Уфе.</p></section>
- <section className={documentsOpen?'legal-documents is-open':'legal-documents'} aria-labelledby="legal-documents-title"><button className="legal-documents-toggle" type="button" aria-expanded={documentsOpen} aria-controls="legal-document-list" onClick={()=>setDocumentsOpen(value=>!value)}><span><span className="legal-register-label">Раскрытие информации</span><h2 id="legal-documents-title">Документы компании</h2></span><span className="legal-documents-action">{documentsOpen?'Свернуть':'Показать все'}</span><Plus size={27}/></button>{documentsOpen&&<div className="legal-document-list" id="legal-document-list">{legalDocuments.map(([slug,title,description,state],index)=><a href={`/documents/${slug}`} key={slug}><span className="legal-document-number">{String(index+1).padStart(2,'0')}</span><span><span className="legal-document-state">{state}</span><h3>{title}</h3><p>{description}</p></span><ArrowUpRight size={22}/></a>)}</div>}</section>
  <section id="faq" className="faq section-pad" aria-labelledby="faq-title"><div className="faq-heading"><div><p className="eyebrow">Вопросы и ответы</p><h2 id="faq-title">Коротко о главном.</h2></div><p className="faq-intro">Проверка, оплата, передача цифровой валюты, учёт и статус компании — выберите тему.</p></div><div className="faq-tabs" role="tablist" aria-label="Темы вопросов">{faqGroups.map(([label],i)=><button key={label} role="tab" type="button" aria-selected={faqTab===i} onClick={()=>setFaqTab(i)}>{label}<span>{faqGroups[i][1].length}</span></button>)}</div><div className="faq-list" role="tabpanel" key={faqTab}>{faqGroups[faqTab][1].map(([q,a])=><details key={q}><summary>{q}<Plus size={22}/></summary><p>{a}</p></details>)}</div></section>
  </div>
 
@@ -189,6 +172,9 @@ export function App(){
  if(doc)return <DocumentPage type={doc[1]}/>;
  if(path==='/taxes')return <TaxesPage/>;
  if(path==='/investor')return <InvestorPage/>;
+ if(path==='/verify')return <VerifyPage/>;
+ if(path==='/team')return <TeamPage/>;
+ if(path==='/documents')return <DocumentsIndexPage/>;
  // Previews (artifact link, single-file HTML) live under arbitrary paths: always show the home page there.
  if(path==='/'||/\.html?$/.test(path)||import.meta.env.VITE_PREVIEW==='1')return <ServiceSite/>;
  return <NotFoundPage/>;
