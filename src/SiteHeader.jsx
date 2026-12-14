@@ -16,10 +16,12 @@ export function SiteHeader({ home = '', onVisit }) {
   return <header className={scrolled ? 'header is-scrolled' : 'header'}>
     <a href={home || '#'} className="brand" aria-label="FortLite Capital — главная"><img src="/assets/logo.webp" alt="FortLite Capital"/></a>
     <nav id="main-navigation" aria-label="Главное меню" className={menu ? 'navigation is-open' : 'navigation'}>
-      <a href={`${home}#process`} onClick={close}>Как работаем</a>
-      <a href={`${home}#useful-for`} onClick={close}>Кому подходит</a>
-      <a href={`${home}#status`} onClick={close}>О компании</a>
-      <a href={`${home}#office`} onClick={close}>Контакты</a>
+      <a href={`${home}#request`} onClick={close}>Заявка</a>
+      <a href="/taxes" onClick={close}>Налоги</a>
+      <a href="/investor" onClick={close}>Тест инвестора</a>
+      <a href="/verify" onClick={close}>Как нас проверить</a>
+      <a href="/team" onClick={close}>Команда</a>
+      <a href="/documents" onClick={close}>Документы</a>
       {onVisit
         ? <button className="mobile-visit" onClick={() => { close(); onVisit(); }}>Записаться в офис</button>
         : <a className="mobile-visit" href={`${home}#office`} onClick={close}>Записаться в офис</a>}

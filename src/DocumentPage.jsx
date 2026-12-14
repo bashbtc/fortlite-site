@@ -7,7 +7,7 @@ import { SiteHeader } from './SiteHeader.jsx';
 const otherDocs = ['status', 'disclosure', 'company', 'privacy', 'consent', 'risks', 'aml', 'terms', 'cookies', 'sitemap'];
 const anchor = i => `section-${i + 1}`;
 
-function DocShell({ eyebrow, title, children, aside, current }) {
+export function DocShell({ eyebrow, title, children, aside, current }) {
   return <><a className="skip-link" href="#main">К содержимому</a><div className="page-shell bridge-theme doc-theme">
     <SiteHeader home="/"/>
     <main id="main">

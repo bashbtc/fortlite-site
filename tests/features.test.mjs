@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validInn, validateDeal, overNonQualLimit, emptyRequest } from '../src/request.mjs';
+import { calculateTax } from '../src/tax.mjs';
+import { pickQuestions, questionBank, score, QUESTION_COUNT } from '../src/investor-test.mjs';
+
+test('INN checksum: company and sole proprietor', () => {
+  assert.equal(validInn('0274403756'), true);       // ООО «ФОРТЛАЙТ КАПИТАЛ»
+  assert.equal(validInn('7707083893'), true);       // Сбербанк
+  assert.equal(validInn('0274403757'), false);
+  assert.equal(validInn('500100732259'), true);
+  assert.equal(validInn('500100732258'), false);
+});
+
+test('deal validation points at the first wrong field per client type', () => {
+  const base = { ...emptyRequest, clientType: 'company', amount: '500 000', company: 'ООО «Ромашка»', inn: '7707083893', name: 'Иванов Иван', phone: '+7 900 000-00-00', email: 'a@b.ru', purpose: 'Инвестиции', consent: true };
+  assert.equal(validateDeal(base), null);
+  assert.equal(validateDeal({ ...base, amount: '10 000' }).field, 'amount');
+  assert.equal(validateDeal({ ...base, inn: '123' }).field, 'inn');
+  assert.equal(validateDeal({ ...base, email: 'nope' }).field, 'email');
+  assert.equal(validateDeal({ ...base, consent: false }).field, 'consent');
+  assert.equal(validateDeal({ ...base, clientType: 'person', inn: '' }), null);
+});
+
+test('non-qualified person buying over 300 000 is flagged', () => {
+  const r = { ...emptyRequest, clientType: 'person', direction: 'buy', amount: '400000', qualified: 'Нет' };
+  assert.equal(overNonQualLimit(r), true);
+  assert.equal(overNonQualLimit({ ...r, qualified: 'Да' }), false);
+  assert.equal(overNonQualLimit({ ...r, direction: 'sell' }), false);
+  assert.equal(overNonQualLimit({ ...r, amount: '300000' }), false);
+});
+
+test('tax examples from the concept', () => {
+  const t = a => calculateTax({ sale: 1100000, cost: 1000000, ...a }).tax;
+  assert.equal(t({ who: 'person', regime: 'ndfl' }), 13000);
+  assert.equal(t({ who: 'person', regime: 'ndfl', hasDocs: false }), 143000);
+  assert.equal(t({ who: 'ip', regime: 'usn6' }), 66000);
+  assert.equal(t({ who: 'company', regime: 'usn15' }), 15000);
+  assert.equal(t({ who: 'company', regime: 'osn' }), 25000);
+  assert.equal(calculateTax({ who: 'person', regime: 'ndfl', sale: 4000000, cost: 1000000 }).tax, 402000);
+  assert.equal(calculateTax({ who: 'ip', regime: 'usn15', sale: 1000000, cost: 1100000 }).tax, 10000);
+  assert.equal(calculateTax({ who: 'person', regime: 'ndfl', sale: 900000, cost: 1000000 }).loss, 100000);
+});
+
+test('training test picks 8 questions covering every topic and scores them', () => {
+  const qs = pickQuestions();
+  assert.equal(qs.length, QUESTION_COUNT);
+  assert.equal(new Set(qs).size, QUESTION_COUNT);
+  assert.equal(new Set(qs.map(q => q.topic)).size, new Set(questionBank.map(q => q.topic)).size);
+  assert.equal(score(qs, qs.map(q => q.answer)), 8);
+  for (const q of questionBank) assert.ok(q.answer >= 0 && q.answer < q.options.length);
+});
