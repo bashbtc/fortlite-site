@@ -90,12 +90,6 @@ const businessDealSteps=[
  ['Оплата с расчётного счёта','После подписания документов юридическое лицо или ИП перечисляет рубли со своего расчётного счёта по указанным реквизитам и назначению платежа.','Подтверждение поступления оплаты'],
  ['Передача и подтверждения','После выполнения согласованных условий цифровой актив направляется по подтверждённым реквизитам. Клиент получает предусмотренные документы и TxID транзакции.','Цифровой актив и подтверждения по операции'],
 ];
-const heroRoute=[
- ['01','Проверка','задачи'],
- ['02','Условия','и договор'],
- ['03','Оплата','со счёта'],
- ['04','Передача','и TxID'],
-];
 
 function ServiceSite(){
  const pageRef=useRef(null);
@@ -136,7 +130,7 @@ function ServiceSite(){
  return <><a className="skip-link" href="#main">К содержимому</a><div className="page-shell bridge-theme" ref={pageRef}><GoldDust/><img className="bridge-backdrop" src="/assets/bridge-hero.webp" alt="" aria-hidden="true" fetchPriority="high"/>
  <SiteHeader onVisit={()=>openModal('visit')}/>
  <main id="main">
- <section className="hero bridge-hero" aria-labelledby="hero-heading"><div className="bridge-copy"><p className="hero-kicker">Готовимся к допуску Банка России</p><h1 id="hero-heading">Цифровая валюта <br/>по правилам закона.</h1><div className="hero-rule"/><p className="intro">FortLite Capital готовит документы для включения в реестр организаций, осуществляющих обмен цифровых валют. После допуска — покупка цифровой валюты для ООО, ИП и частных клиентов по договору.</p><div className="bridge-actions"><a className="button gold" href={telegramUrl} target="_blank" rel="noopener noreferrer">Узнать о запуске<ArrowRight size={25}/></a><button className="bridge-visit" onClick={()=>openModal('visit')}>Записаться в офис</button></div><div className="bridge-meta"><span>Сайт носит информационный характер · Офис в Уфе</span><a href="#status">Операции обмена не проводятся до включения в реестр Банка России</a></div></div><div className="hero-route" aria-label="Как будет устроена сделка">{heroRoute.map(([number,title,detail])=><div className="hero-route-step" key={number}><span>{number}</span><strong>{title}<br/>{detail}</strong></div>)}</div></section>
+ <section className="hero bridge-hero" aria-labelledby="hero-heading"><div className="bridge-copy"><p className="hero-kicker">Готовимся к допуску Банка России</p><h1 id="hero-heading">Цифровая валюта <br/>по правилам закона.</h1><div className="hero-rule"/><p className="intro">FortLite Capital готовит документы для включения в реестр организаций, осуществляющих обмен цифровых валют. После допуска — покупка цифровой валюты для ООО, ИП и частных клиентов по договору.</p><div className="bridge-actions"><a className="button gold" href={telegramUrl} target="_blank" rel="noopener noreferrer">Узнать о запуске<ArrowRight size={25}/></a><button className="bridge-visit" onClick={()=>openModal('visit')}>Записаться в офис</button></div><div className="bridge-meta"><span>Сайт носит информационный характер · Офис в Уфе</span><a href="#status">Операции обмена не проводятся до включения в реестр Банка России</a></div></div></section>
 
  <div className="band band-light band-first">
  <section className="bridge-audiences" id="audiences" aria-labelledby="audience-title"><h2 id="audience-title">От вашей задачи — к индивидуальному предложению.</h2><div className="audience-rule"/><div className="bridge-audience-grid">{[[Buildings,'business','Для бизнеса · ООО и ИП','После допуска — покупка цифровой валюты с расчётного счёта по договору, с комплектом документов.'],[User,'personal','Для частных клиентов','После допуска — покупка и продажа цифровой валюты по индивидуальному обращению.']].map(([Icon,key,title,description])=><a key={key} href={telegramUrl} target="_blank" rel="noopener noreferrer"><Icon size={45} weight="thin"/><div><h3>{title}</h3><p>{description}</p><span className="audience-link">Узнать о запуске<ArrowRight size={16}/></span></div></a>)}</div></section>

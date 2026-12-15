@@ -179,3 +179,33 @@
   .info-list li, .info-docs > a { grid-template-columns: 36px 1fr; }
   .info-docs svg { display: none; }
 }
+
+/* Налоги: режим USDT и календарь */
+.tax-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tax-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+.tax-filter button { padding: 9px 14px; border: 1px solid #c4bdaf; border-radius: 999px; background: #fff; color: #3b4a58; font: inherit; font-size: 13px; cursor: pointer; }
+.tax-filter button.is-active { background: #0a1928; border-color: #0a1928; color: #f7f4ee; }
+.tax-dates { margin: 10px 0 0; padding: 0; list-style: none; border-top: 1px solid #d3cbbd; }
+.tax-dates li { display: grid; grid-template-columns: 130px 1fr; gap: 18px; padding: 16px 0; border-bottom: 1px solid #d3cbbd; }
+.tax-dates time { color: #96671f; font-family: Cormorant, Georgia, serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.tax-dates strong { display: block; color: #0a1928; font-size: 15px; line-height: 1.45; }
+.doc-body .tax-dates p { margin: 4px 0 0; font-size: 13px; line-height: 1.6; }
+.tax-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tax-tags span { padding: 2px 8px; border-radius: 3px; background: #efe8da; color: #6d5a36; font-size: 11px; }
+@media (max-width: 760px) {
+  .tax-pair { grid-template-columns: 1fr; }
+  .tax-dates li { grid-template-columns: 1fr; gap: 6px; }
+}
+.doc-body .info-steps { margin: 0 0 18px; padding-left: 22px; color: #3e4a56; font-size: 16px; line-height: 1.7; }
+.doc-body .info-steps li + li { margin-top: 8px; }
+.doc-body section h3 { margin: 26px 0 10px; font-family: Cormorant, Georgia, serif; font-size: 26px; font-weight: 600; color: #0a1928; }
+
+/* Кнопка «Оставить заявку» в меню шапки */
+.bridge-theme > .header .navigation .nav-primary {
+  padding: 10px 18px; border-radius: 6px; background: #dca743; color: #071525; font-weight: 600;
+  transition: background .2s;
+}
+.bridge-theme > .header .navigation .nav-primary:hover { background: #e8b75d; color: #071525; }
+@media (max-width: 1240px) {
+  .bridge-theme > .header .navigation.is-open .nav-primary { align-self: stretch; text-align: center; }
+}

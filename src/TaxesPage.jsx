@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpRight } from '@phosphor-icons/react';
 import { DocShell } from './DocumentPage.jsx';
-import { calculateTax, regimes } from './tax.mjs';
+import { calculateTax, regimes, taxCalendar2027, taxGroups, usdtToRubles } from './tax.mjs';
 
 const rub = n => `${Math.round(n).toLocaleString('ru-RU')} ₽`;
 const num = raw => Number(String(raw).replace(/\s/g, '').replace(',', '.')) || 0;
@@ -38,7 +38,13 @@ function Calculator() {
   const [sale, setSale] = useState('1 100 000');
   const [cost, setCost] = useState('1 000 000');
   const [hasDocs, setHasDocs] = useState(true);
-  const result = useMemo(() => calculateTax({ who: w, regime, sale: num(sale), cost: num(cost), hasDocs }), [w, regime, sale, cost, hasDocs]);
+  const [mode, setMode] = useState('rub');
+  const [usdt, setUsdt] = useState({ quantity: '10 000', buyRate: '95', sellRate: '97' });
+  const amounts = mode === 'usdt'
+    ? usdtToRubles({ quantity: num(usdt.quantity), buyRate: num(usdt.buyRate), sellRate: num(usdt.sellRate) })
+    : { sale: num(sale), cost: num(cost) };
+  const result = useMemo(() => calculateTax({ who: w, regime, sale: amounts.sale, cost: amounts.cost, hasDocs }), [w, regime, amounts.sale, amounts.cost, hasDocs]);
+  const setU = key => e => setUsdt(prev => ({ ...prev, [key]: e.target.value }));
   function pickWho(next) { setW(next); setRegime(regimes[next][0][0]); }
   return <div className="tax-calc">
     <div className="tax-inputs">
@@ -46,8 +52,20 @@ function Calculator() {
         {who.map(([v, l]) => <label key={v} className={w === v ? 'is-active' : ''}><input type="radio" name="tax-who" checked={w === v} onChange={() => pickWho(v)}/>{l}</label>)}
       </fieldset>
       {w !== 'person' && <label className="rq-field" htmlFor="tax-regime"><span>Налоговый режим</span><select id="tax-regime" value={regime} onChange={e => setRegime(e.target.value)}>{regimes[w].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>}
-      <label className="rq-field" htmlFor="tax-sale"><span>Получено от продажи, ₽</span><input id="tax-sale" inputMode="decimal" value={sale} onChange={e => setSale(e.target.value)} maxLength={16}/></label>
-      <label className="rq-field" htmlFor="tax-cost"><span>Потрачено на покупку проданного объёма, ₽</span><input id="tax-cost" inputMode="decimal" value={cost} onChange={e => setCost(e.target.value)} maxLength={16}/></label>
+      <fieldset className="rq-toggle"><legend>Как считать</legend>
+        {[['rub', 'В рублях'], ['usdt', 'В USDT по курсу']].map(([v, l]) => <label key={v} className={mode === v ? 'is-active' : ''}><input type="radio" name="tax-mode" checked={mode === v} onChange={() => setMode(v)}/>{l}</label>)}
+      </fieldset>
+      {mode === 'rub' ? <>
+        <label className="rq-field" htmlFor="tax-sale"><span>Получено от продажи, ₽</span><input id="tax-sale" inputMode="decimal" value={sale} onChange={e => setSale(e.target.value)} maxLength={16}/></label>
+        <label className="rq-field" htmlFor="tax-cost"><span>Потрачено на покупку проданного объёма, ₽</span><input id="tax-cost" inputMode="decimal" value={cost} onChange={e => setCost(e.target.value)} maxLength={16}/></label>
+      </> : <>
+        <label className="rq-field" htmlFor="tax-q"><span>Продано USDT</span><input id="tax-q" inputMode="decimal" value={usdt.quantity} onChange={setU('quantity')} maxLength={16}/></label>
+        <div className="tax-pair">
+          <label className="rq-field" htmlFor="tax-buy"><span>Курс покупки, ₽ за 1 USDT</span><input id="tax-buy" inputMode="decimal" value={usdt.buyRate} onChange={setU('buyRate')} maxLength={10}/></label>
+          <label className="rq-field" htmlFor="tax-sell"><span>Курс продажи, ₽ за 1 USDT</span><input id="tax-sell" inputMode="decimal" value={usdt.sellRate} onChange={setU('sellRate')} maxLength={10}/></label>
+        </div>
+        <p className="small-note">Выручка {rub(amounts.sale)}, стоимость покупки {rub(amounts.cost)}.</p>
+      </>}
       {w === 'person' && <label className="rq-consent"><input type="checkbox" checked={hasDocs} onChange={e => setHasDocs(e.target.checked)}/><span>Есть документы о покупке: договор, акт, выписка</span></label>}
     </div>
     <div className="tax-result" aria-live="polite">
@@ -65,6 +83,24 @@ function Calculator() {
   </div>;
 }
 
+const dateFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
+
+function TaxCalendar() {
+  const [group, setGroup] = useState('all');
+  const rows = taxCalendar2027.filter(([, groups]) => group === 'all' || groups.includes(group));
+  const label = Object.fromEntries(taxGroups);
+  return <div className="tax-calendar">
+    <div className="tax-filter" role="group" aria-label="Кому показать сроки">
+      {taxGroups.map(([key, title]) => <button type="button" key={key} className={group === key ? 'is-active' : ''} aria-pressed={group === key} onClick={() => setGroup(key)}>{title}</button>)}
+    </div>
+    <ol className="tax-dates">{rows.map(([date, groups, title, note]) => <li key={date + title}>
+      <time dateTime={date}>{dateFmt.format(new Date(date + 'T12:00:00'))}</time>
+      <div><strong>{title}</strong>{note && <p>{note}</p>}<span className="tax-tags">{groups.map(g => <span key={g}>{label[g]}</span>)}</span></div>
+    </li>)}</ol>
+    <p className="registry-note">Сроки указаны по Налоговому кодексу на декабрь 2026 года. Перед сдачей сверьте их с календарём ФНС и вашим бухгалтером: праздничные переносы на 2027 год могут добавить сдвиги.</p>
+  </div>;
+}
+
 export function TaxesPage() {
   return <DocShell eyebrow="Справочник" title="Налоги на цифровую валюту">
     <p className="legal-intro">С 2025 года цифровая валюта для целей налогообложения — имущество. Налог платят с дохода от продажи, а размер зависит от того, кто продаёт и в каком налоговом режиме. Ставки и сроки — по состоянию на декабрь 2026 года.</p>
@@ -75,6 +111,10 @@ export function TaxesPage() {
         <tbody>{rates.map(row => <tr key={row[0] + row[1]}>{row.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody>
       </table></div>
       <p>Майнинг облагается по отдельным правилам и в калькуляторе не учитывается.</p>
+    </section>
+    <section id="calendar"><h2>Календарь отчётности на 2027 год</h2>
+      <p>Для ООО и ИП, которые покупают и продают USDT. Сроки уже перенесены с выходных дней.</p>
+      <TaxCalendar/>
     </section>
     <section id="examples"><h2>Примеры расчёта</h2>
       <p>Условие для всех примеров: цифровая валюта куплена за 1 000 000 ₽ и продана за 1 100 000 ₽.</p>
