@@ -50,3 +50,26 @@ test('training test picks 8 questions covering every topic and scores them', () 
   assert.equal(score(qs, qs.map(q => q.answer)), 8);
   for (const q of questionBank) assert.ok(q.answer >= 0 && q.answer < q.options.length);
 });
+
+test('phone is normalised to +7 format', async () => {
+  const { formatPhone, validWallet, validTelegram } = await import('../src/request.mjs');
+  assert.equal(formatPhone('89001234567'), '+7 900 123-45-67');
+  assert.equal(formatPhone('9001234567'), '+7 900 123-45-67');
+  assert.equal(formatPhone('+7 900'), '+7 900');
+  assert.equal(formatPhone(''), '+7 ');
+  assert.equal(validWallet('TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf', 'TRC-20'), true);
+  assert.equal(validWallet('0x' + 'a'.repeat(40), 'ERC-20'), true);
+  assert.equal(validWallet('0x' + 'a'.repeat(40), 'TRC-20'), false);
+  assert.equal(validTelegram('@bashbtc'), true);
+  assert.equal(validTelegram('bash'), false);
+});
+
+test('usdt mode and tax calendar', async () => {
+  const { usdtToRubles, taxCalendar2027 } = await import('../src/tax.mjs');
+  assert.deepEqual(usdtToRubles({ quantity: 10000, buyRate: 95, sellRate: 97 }), { sale: 970000, cost: 950000 });
+  for (const [date] of taxCalendar2027) {
+    const d = new Date(date + 'T12:00:00');
+    assert.ok(d.getDay() !== 0 && d.getDay() !== 6, `${date} is a weekend`);
+  }
+  assert.deepEqual([...taxCalendar2027.map(r => r[0])], [...taxCalendar2027.map(r => r[0])].sort());
+});

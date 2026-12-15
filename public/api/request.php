@@ -91,6 +91,8 @@ $lines = [
     "Телефон: {$phone}",
     "E-mail: {$email}",
     'Удобный способ связи: ' . (field($data, 'contactWay', 40) ?: 'не указан'),
+    field($data, 'telegram', 40) !== '' ? 'Telegram: ' . field($data, 'telegram', 40) : null,
+    field($data, 'wallet', 120) !== '' ? 'Адрес кошелька: ' . field($data, 'wallet', 120) : null,
     'Комментарий: ' . (field($data, 'comment', 1000) ?: '—'),
     '',
     'Согласие на обработку персональных данных: получено (форма заявки на сайте).',

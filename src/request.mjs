@@ -66,6 +66,28 @@ export function validPhone(raw) {
   return digits.length >= 10 && digits.length <= 15;
 }
 
+// Телефон в формате +7 900 000-00-00; 8 в начале заменяется на +7
+export function formatPhone(raw) {
+  let d = String(raw).replace(/\D/g, '');
+  if (!d) return '+7 ';
+  if (d[0] === '8' || d[0] === '7') d = d.slice(1);
+  d = d.slice(0, 10);
+  const parts = [d.slice(0, 3), d.slice(3, 6), d.slice(6, 8), d.slice(8, 10)].filter(Boolean);
+  return '+7 ' + parts.map((p, i) => (i === 0 ? p : (i === 1 ? ' ' : '-') + p)).join('');
+}
+
+export const validTelegram = raw => /^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(String(raw).trim());
+
+// Адрес кошелька: базовая проверка формата по сети, без привязки к конкретному активу
+export function validWallet(raw, network) {
+  const v = String(raw).trim();
+  if (!v) return false;
+  if (/^TRC/.test(network)) return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(v);
+  if (/^(ERC|BEP)|Ethereum/.test(network)) return /^0x[0-9a-fA-F]{40}$/.test(v);
+  if (/^Bitcoin/.test(network)) return /^(bc1[0-9a-z]{25,62}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/.test(v);
+  return v.length >= 20 && v.length <= 120 && !/\s/.test(v);
+}
+
 export const validEmail = raw => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(raw).trim());
 
 export function parseRubles(raw) {
@@ -77,8 +99,8 @@ export function parseRubles(raw) {
 
 export const emptyRequest = {
   clientType: '', direction: 'buy', asset: 'USDT', network: 'TRC-20', amount: '', frequency: 'Разовая сделка',
-  purpose: '', name: '', company: '', inn: '', position: '', phone: '', email: '', qualified: 'Нет',
-  contactWay: 'Телефон', comment: '', consent: false, website: '',
+  purpose: '', name: '', company: '', inn: '', position: '', phone: '+7 ', email: '', qualified: 'Нет',
+  contactWay: 'Телефон', telegram: '', wallet: '', comment: '', consent: false, website: '',
 };
 
 // Ошибка первого неверного поля на шаге 2 или null
@@ -92,6 +114,8 @@ export function validateDeal(r) {
   if (!r.name.trim()) return { field: 'name', message: r.clientType === 'company' ? 'Укажите ФИО контактного лица.' : 'Укажите ФИО.' };
   if (!validPhone(r.phone)) return { field: 'phone', message: 'Укажите телефон, например +7 900 000-00-00.' };
   if (!validEmail(r.email)) return { field: 'email', message: 'Укажите корректный e-mail.' };
+  if (r.contactWay === 'Telegram' && !validTelegram(r.telegram)) return { field: 'telegram', message: 'Укажите Telegram в формате @username.' };
+  if (r.wallet.trim() && !validWallet(r.wallet, r.network)) return { field: 'wallet', message: 'Адрес не похож на адрес в выбранной сети. Проверьте адрес и сеть.' };
   if (!r.purpose) return { field: 'purpose', message: 'Выберите цель операции.' };
   if (!r.consent) return { field: 'consent', message: 'Подтвердите согласие на обработку персональных данных.' };
   return null;

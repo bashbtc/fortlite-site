@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, FileArrowUp, LockSimple, Warning } from '@phosphor-icons/react';
-import { assets, clientTypes, emptyRequest, networks, overNonQualLimit, purposes, requiredDocuments, signingDocuments, validateDeal, MIN_AMOUNT } from './request.mjs';
+import { assets, clientTypes, emptyRequest, formatPhone, networks, overNonQualLimit, purposes, requiredDocuments, signingDocuments, validateDeal, MIN_AMOUNT } from './request.mjs';
 import { site, phoneUrl } from './site.mjs';
 
 const ENDPOINT = '/api/request.php';
@@ -21,7 +21,7 @@ export function RequestForm() {
   const [issue, setIssue] = useState(null);
   const [state, setState] = useState({ status: 'idle' });
   const top = useRef(null);
-  const set = key => e => { const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value; setR(prev => ({ ...prev, [key]: value })); if (issue?.field === key) setIssue(null); };
+  const set = key => e => { let value = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (key === 'phone') value = formatPhone(value); setR(prev => ({ ...prev, [key]: value })); if (issue?.field === key) setIssue(null); };
   const go = n => { setStep(n); setIssue(null); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const err = key => issue?.field === key ? issue.message : '';
   const aria = key => issue?.field === key ? { 'aria-invalid': true, 'aria-describedby': `rq-${key}-error` } : {};
@@ -91,15 +91,17 @@ export function RequestForm() {
         {!isPerson && <Field id="rq-inn" label={r.clientType === 'company' ? 'ИНН организации *' : 'ИНН предпринимателя *'} error={err('inn')}><input id="rq-inn" inputMode="numeric" value={r.inn} onChange={set('inn')} maxLength={12} placeholder={r.clientType === 'company' ? '10 цифр' : '12 цифр'} {...aria('inn')}/></Field>}
         <Field id="rq-name" label={r.clientType === 'company' ? 'ФИО контактного лица *' : 'ФИО *'} error={err('name')}><input id="rq-name" value={r.name} onChange={set('name')} maxLength={120} autoComplete="name" {...aria('name')}/></Field>
         {r.clientType === 'company' && <Field id="rq-position" label="Должность"><input id="rq-position" value={r.position} onChange={set('position')} maxLength={120} autoComplete="organization-title"/></Field>}
-        <Field id="rq-phone" label="Телефон *" error={err('phone')}><input id="rq-phone" type="tel" value={r.phone} onChange={set('phone')} maxLength={32} autoComplete="tel" placeholder="+7 900 000-00-00" {...aria('phone')}/></Field>
+        <Field id="rq-phone" label="Телефон *" error={err('phone')}><input id="rq-phone" type="tel" value={r.phone} onChange={set('phone')} maxLength={16} autoComplete="tel" placeholder="+7 900 000-00-00" {...aria('phone')}/></Field>
         <Field id="rq-email" label="E-mail *" error={err('email')}><input id="rq-email" type="email" value={r.email} onChange={set('email')} maxLength={120} autoComplete="email" {...aria('email')}/></Field>
         <Field id="rq-contactWay" label="Как удобнее связаться"><select id="rq-contactWay" value={r.contactWay} onChange={set('contactWay')}><option>Телефон</option><option>E-mail</option><option>Telegram</option></select></Field>
+        {r.contactWay === 'Telegram' && <Field id="rq-telegram" label="Аккаунт Telegram *" error={err('telegram')}><input id="rq-telegram" value={r.telegram} onChange={set('telegram')} maxLength={33} placeholder="@username" autoComplete="off" {...aria('telegram')}/></Field>}
       </div>
+      <Field id="rq-wallet" label={r.direction === 'buy' ? 'Адрес кошелька для получения' : 'Адрес кошелька, с которого отправите'} error={err('wallet')} hint={`Сеть ${r.network}. Можно указать позже — перед сделкой адрес сверим отдельно`}><input id="rq-wallet" value={r.wallet} onChange={set('wallet')} maxLength={120} autoComplete="off" spellCheck={false} placeholder={/^TRC/.test(r.network) ? 'T…' : /^(ERC|BEP)|Ethereum/.test(r.network) ? '0x…' : 'Адрес кошелька'} {...aria('wallet')}/></Field>
       <Field id="rq-comment" label="Комментарий"><textarea id="rq-comment" value={r.comment} onChange={set('comment')} maxLength={1000} rows={3} placeholder="Сроки, удобное время для звонка, вопросы"/></Field>
       <input className="rq-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={r.website} onChange={set('website')}/>
       <label className={err('consent') ? 'rq-consent has-error' : 'rq-consent'}><input id="rq-consent" type="checkbox" checked={r.consent} onChange={set('consent')} {...aria('consent')}/><span>Согласен на обработку персональных данных для ответа на заявку. <a href="/documents/consent" target="_blank" rel="noopener noreferrer">Текст согласия</a> · <a href="/documents/privacy" target="_blank" rel="noopener noreferrer">Политика</a></span></label>
       {err('consent') && <small className="rq-error" id="rq-consent-error" role="alert">{err('consent')}</small>}
-      <p className="rq-privacy"><LockSimple size={16}/>Не указывайте в заявке паспортные данные, номера карт и данные кошельков — они понадобятся позже, по защищённому каналу.</p>
+      <p className="rq-privacy"><LockSimple size={16}/>Не указывайте в заявке паспортные данные, номера карт, пароли и seed-фразы. Адрес кошелька — публичные данные, его указывать можно.</p>
       <div className="rq-actions">
         <button type="button" className="text-button" onClick={() => go(0)}><ArrowLeft size={18}/>Назад</button>
         <button type="submit" className="button gold">Далее<ArrowRight size={20}/></button>
