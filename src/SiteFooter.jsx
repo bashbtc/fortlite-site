@@ -8,6 +8,8 @@ const footerLinks = [
   ['/documents/company', 'Сведения о компании'],
   ['/documents/disclosure', 'Раскрытие информации'],
   ['/documents/aml', 'Проверка клиента и ПОД/ФТ'],
+  ['/documents/rules', 'Правила совершения сделок (проект)'],
+  ['/documents/complaints', 'Обращения и жалобы'],
   ['/documents/privacy', `Оператор ПД № ${entity.rknRegistryNumber}`],
   ['/documents/privacy', 'Политика обработки персональных данных'],
   ['/documents/consent', 'Согласие на обработку персональных данных'],

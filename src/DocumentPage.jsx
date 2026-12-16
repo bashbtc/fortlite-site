@@ -4,7 +4,7 @@ import { legalPages } from './legal-content.mjs';
 import { SiteFooter } from './SiteFooter.jsx';
 import { SiteHeader } from './SiteHeader.jsx';
 
-const otherDocs = ['status', 'disclosure', 'company', 'privacy', 'consent', 'risks', 'aml', 'terms', 'cookies', 'sitemap'];
+const otherDocs = ['status', 'disclosure', 'rules', 'signature', 'complaints', 'company', 'privacy', 'consent', 'risks', 'aml', 'terms', 'cookies', 'sitemap'];
 const anchor = i => `section-${i + 1}`;
 
 export function DocShell({ eyebrow, title, children, aside, current }) {
@@ -52,6 +52,7 @@ export function DocumentPage({ type }) {
     <p className="legal-intro">{doc.intro}</p>
     {doc.links && <nav className="document-page-links" aria-label={doc.title}>{doc.links.map(([href, label]) => <a href={href} key={href}>{label}<ArrowUpRight size={17}/></a>)}</nav>}
     {doc.sections.map(([title, text], i) => <section key={title} id={anchor(i)}><h2>{title}</h2><p>{text}</p></section>)}
+    {type === 'complaints' && <a className="text-button doc-external" href={cbrReceptionUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Интернет-приёмная Банка России<ArrowUpRight size={18}/></a>}
     {type === 'disclosure' && <a className="text-button doc-external" href={cbrReceptionUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Интернет-приёмная Банка России<ArrowUpRight size={18}/></a>}
     {type === 'status' && <a className="text-button doc-external" href={cbrAdmissionUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Порядок допуска на сайте Банка России<ArrowUpRight size={18}/></a>}
   </DocShell>;

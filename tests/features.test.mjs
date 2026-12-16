@@ -73,3 +73,34 @@ test('usdt mode and tax calendar', async () => {
   }
   assert.deepEqual([...taxCalendar2027.map(r => r[0])], [...taxCalendar2027.map(r => r[0])].sort());
 });
+
+test('wave 1: home content is consistent', async () => {
+  const { dealExample, dealRules, compareRows, legalFaq } = await import('../src/home-content.mjs');
+  assert.equal(dealExample.quantity * dealExample.rate, dealExample.total);
+  assert.equal(dealExample.steps.length, 6);
+  assert.equal(dealRules.length, 3);
+  for (const [, , href] of dealRules) assert.match(href, /^\//);
+  assert.ok(compareRows.length >= 6);
+  for (const row of compareRows) assert.equal(row.length, 3);
+  assert.ok(legalFaq.length >= 8);
+  const questions = legalFaq.map(([q]) => q);
+  assert.ok(questions.some(q => /законно/i.test(q)));
+  assert.ok(questions.some(q => /банк запросил/i.test(q)));
+});
+
+test('wave 1: deal documents are drafts until the registry entry; complaints page carries deadlines', async () => {
+  const { legalPages } = await import('../src/legal-content.mjs');
+  for (const key of ['rules', 'signature']) {
+    assert.equal(legalPages[key].draft, true, key);
+    assert.match(legalPages[key].draftNote, /реестр/i);
+    assert.ok(legalPages[key].sections.length >= 5, key);
+  }
+  assert.equal(legalPages.complaints.draft, undefined);
+  const text = legalPages.complaints.sections.map(s => s.join(' ')).join(' ');
+  assert.match(text, /15 рабочих дней/);
+  assert.match(text, /10 рабочих дней/);
+  assert.match(legalPages.disclosure.sections.map(s => s[1]).join(' '), /15 рабочих дней/);
+  const sitemap = legalPages.sitemap.links.map(([href]) => href);
+  for (const href of ['/documents/rules', '/documents/signature', '/documents/complaints', '/#deal-flow', '/#deal-rules', '/#compare']) assert.ok(sitemap.includes(href), href);
+  assert.match(legalPages.risks.sections.map(s => s[1]).join(' '), /300 000/);
+});
