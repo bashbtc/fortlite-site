@@ -1,6 +1,7 @@
 import { ArrowUpRight } from '@phosphor-icons/react';
 import { DocShell } from './DocumentPage.jsx';
 import { entity } from './entity.mjs';
+import { RegistryBadge } from './RegistryBadge.jsx';
 import { site, phoneUrl, cbrRegistryUrl } from './site.mjs';
 
 const external = { target: '_blank', rel: 'noopener noreferrer', referrerPolicy: 'no-referrer' };
@@ -43,6 +44,7 @@ function Numbered({ items }) {
 export function VerifyPage() {
   return <DocShell eyebrow="Безопасность сделки" title="Как проверить нас до перевода денег">
     <p className="legal-intro">Четыре проверки, которые стоит сделать перед любой сделкой с цифровой валютой — с нами или с другой организацией.</p>
+    <RegistryBadge/>
     <Numbered items={verifyChecks}/>
     <section id="security" className="info-section"><p className="eyebrow">Безопасность</p><h2>Чего мы никогда не делаем</h2>
       <p className="legal-intro">Если кто-то от имени FortLite Capital делает одно из этого — это мошенник. Остановитесь и позвоните нам по номеру с сайта.</p>

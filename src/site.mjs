@@ -10,6 +10,17 @@ export const site = Object.freeze({
   launchMode: 'pre-admission',
 });
 
+// Запись в реестре ОООЦВ Банка России. В день внесения: entered: true, date 'ГГГГ-ММ-ДД',
+// notice — номер уведомления ЦБ, number — номер записи, cardUrl — карточка на cbr.ru, extractUrl — PDF выписки.
+export const registry = Object.freeze({
+  entered: false,
+  date: null,
+  notice: null,
+  number: null,
+  cardUrl: null,
+  extractUrl: null,
+});
+
 export const phoneUrl = `tel:${site.phone}`;
 export const telegramUrl = `https://t.me/${site.telegram}`;
 export const mapUrl = `https://yandex.ru/maps/?text=${encodeURIComponent(site.address)}`;
