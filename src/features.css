@@ -276,3 +276,30 @@ html { overflow-x: clip; }
   .compare-table th, .compare-table td, .compare-table td:nth-child(2), .compare-table td:nth-child(3) { width: auto; min-width: 0; padding-left: 0; padding-right: 0; }
   .compare-table thead th { padding: 0 0 12px; }
 }
+
+/* Волна 2 (16.12.2026): реестр, тарифы, кабинет */
+.registry-badge { display: flex; gap: 14px; align-items: flex-start; margin: 20px 0 6px; padding: 18px 20px; background: #fbf8f1; border: 1px solid #c4b9a6; border-left: 3px solid #b8ab93; color: #0a1928; }
+.registry-badge.is-entered { border-left-color: #2f7d4f; }
+.registry-badge > svg { flex: none; margin-top: 2px; color: #96671f; }
+.registry-badge.is-entered > svg { color: #2f7d4f; }
+.registry-badge strong { display: block; font-size: 16px; line-height: 1.35; }
+.registry-badge span { display: block; margin-top: 4px; color: #52606d; font-size: 13.5px; line-height: 1.55; }
+.registry-badge-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 10px; }
+.registry-badge-links a { display: inline-flex; gap: 5px; align-items: center; color: #7a5214; font-size: 13px; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(122,82,20,.4); }
+.registry-badge.is-compact { margin: 14px 0 10px; padding: 12px 14px; }
+.registry-badge.is-compact strong { font-size: 14px; }
+.registry-badge.is-compact span { font-size: 12.5px; }
+.site-footer .registry-badge { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.14); color: #e7edf1; max-width: 560px; }
+.site-footer .registry-badge span { color: #a9b4bd; }
+.site-footer .registry-badge > svg { color: #e0b05a; }
+.rule-actions { margin-top: 26px; }
+.deal-calc .tax-pair { align-items: start; }
+.tax-result dd small { display: block; color: #817667; font-weight: 400; font-size: 12px; }
+.cabinet-login { display: inline-flex; gap: 10px; align-items: baseline; margin: 6px 0 18px; padding: 14px 20px; border: 1px dashed #b8ab93; border-radius: 6px; color: #6a706f; background: repeating-linear-gradient(135deg, transparent 0 10px, rgba(196,185,166,.12) 10px 20px); }
+.cabinet-login svg { align-self: center; color: #96671f; }
+.cabinet-login span { color: #3b4a58; font-weight: 600; }
+.cabinet-login small { font-size: 12px; }
+.cabinet-features > div { display: grid; grid-template-columns: 54px 1fr; gap: 12px; padding: 20px 0; border-bottom: 1px solid #d3cbbd; }
+.cabinet-features > div > span:nth-child(2) { display: grid; gap: 5px; }
+.cabinet-features > div > span:nth-child(2) > span { color: #52606d; font-size: 14px; line-height: 1.6; }
+@media (max-width: 760px) { .cabinet-features > div { grid-template-columns: 36px 1fr; } }

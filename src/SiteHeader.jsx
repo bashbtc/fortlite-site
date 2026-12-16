@@ -20,7 +20,7 @@ export function SiteHeader({ home = '', onVisit }) {
       <a href="/taxes" onClick={close}>Налоги</a>
       <a href="/investor" onClick={close}>Тест инвестора</a>
       <a href="/verify" onClick={close}>Как нас проверить</a>
-      <a href="/team" onClick={close}>Команда</a>
+      <a href="/tariffs" onClick={close}>Тарифы</a>
       <a href="/documents" onClick={close}>Документы</a>
       {onVisit
         ? <button className="mobile-visit" onClick={() => { close(); onVisit(); }}>Записаться в офис</button>

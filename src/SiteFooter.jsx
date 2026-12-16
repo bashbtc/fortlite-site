@@ -1,10 +1,15 @@
 import { entity } from './entity.mjs';
 import { site } from './site.mjs';
+import { RegistryBadge } from './RegistryBadge.jsx';
 
 const footerLinks = [
   ['/documents/sitemap', 'Карта сайта'],
   ['/taxes', 'Налоги на цифровую валюту'],
   ['/investor', 'Тест инвестора'],
+  ['/tariffs', 'Тарифы'],
+  ['/cabinet', 'Личный кабинет'],
+  ['/team', 'Команда'],
+  ['/verify', 'Как нас проверить'],
   ['/documents/company', 'Сведения о компании'],
   ['/documents/disclosure', 'Раскрытие информации'],
   ['/documents/aml', 'Проверка клиента и ПОД/ФТ'],
@@ -22,6 +27,7 @@ export function SiteFooter() {
     <div className="site-footer-company">
       <p><strong>{entity.shortName}</strong> (ИНН {entity.inn}) — правообладатель бренда FortLite Capital, владелец сайта {site.domain} и оператор персональных данных.</p>
       <p>ОГРН {entity.ogrn} · КПП {entity.kpp} · {entity.legalAddress}</p>
+      <RegistryBadge compact/>
       <p>Сайт носит информационный характер и не является публичной офертой. Компания готовит документы для включения в реестр организаций, осуществляющих обмен цифровых валют (ОООЦВ), Банка России; до включения в реестр операции обмена не проводятся. По вопросам персональных данных: {site.email}.</p>
     </div>
     <nav className="site-footer-links" aria-label="Правовая информация и разделы сайта">

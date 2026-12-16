@@ -104,3 +104,25 @@ test('wave 1: deal documents are drafts until the registry entry; complaints pag
   for (const href of ['/documents/rules', '/documents/signature', '/documents/complaints', '/#deal-flow', '/#deal-rules', '/#compare']) assert.ok(sitemap.includes(href), href);
   assert.match(legalPages.risks.sections.map(s => s[1]).join(' '), /300 000/);
 });
+
+test('wave 2: deal calculator applies tiers, minimums and network fee', async () => {
+  const { calculateDeal, tierFor, commissionTiers, minimums } = await import('../src/tariffs.mjs');
+  assert.equal(tierFor(500_000).rate, 0.02);
+  assert.equal(tierFor(1_000_000).rate, 0.02);
+  assert.equal(tierFor(1_000_001).rate, 0.015);
+  assert.equal(tierFor(50_000_000), commissionTiers.at(-1));
+  const buy = calculateDeal({ direction: 'buy', mode: 'rub', amount: 974_000, rate: 97.4, network: 'USDT / TRC-20', clientType: 'company' });
+  assert.equal(buy.commission, 19480);
+  assert.equal(buy.pay, 993480);
+  assert.equal(buy.receive, 9999);
+  assert.equal(buy.belowMinimum, false);
+  const small = calculateDeal({ direction: 'buy', mode: 'rub', amount: 100_000, rate: 97.4, clientType: 'company' });
+  assert.equal(small.belowMinimum, true);
+  assert.equal(calculateDeal({ direction: 'buy', mode: 'rub', amount: 100_000, rate: 97.4, clientType: 'person' }).belowMinimum, false);
+  const sell = calculateDeal({ direction: 'sell', mode: 'asset', quantity: 10_000, rate: 97.4, clientType: 'ip' });
+  assert.equal(sell.base, 974000);
+  assert.equal(sell.receive, 974000 - 19480);
+  assert.equal(sell.pay, 10000);
+  assert.equal(calculateDeal({ rate: 0, amount: 100 }).pay, 0);
+  assert.ok(minimums.person < minimums.company);
+});
